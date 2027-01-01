@@ -9,7 +9,7 @@ import sqlite3
 from pathlib import Path
 
 DB_DIR = Path(__file__).resolve().parent / "db"
-DB_PATH = DB_DIR / "app.db"
+DB_PATH = Path(os.getenv("DATABASE_PATH", str(DB_DIR / "app.db")))
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (

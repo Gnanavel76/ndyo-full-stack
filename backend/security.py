@@ -6,6 +6,7 @@ cookie pointing to an instructor session in the database.
 
 import hashlib
 import hmac
+import os
 import secrets
 from datetime import datetime, timedelta, timezone
 
@@ -17,6 +18,7 @@ from backend.utils import now_iso
 PBKDF2_ITERATIONS = 120_000
 SESSION_TTL_HOURS = 24
 SESSION_COOKIE_NAME = "nti_session"
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "true").strip().lower() in ("1", "true", "yes")
 
 
 # --------------------------------------------------------------------------- #

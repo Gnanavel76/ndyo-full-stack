@@ -11,6 +11,7 @@ from backend.models import (
     UserOut,
 )
 from backend.security import (
+    COOKIE_SECURE,
     SESSION_COOKIE_NAME,
     SESSION_TTL_HOURS,
     create_session,
@@ -75,6 +76,7 @@ def login(payload: LoginRequest, response: Response, conn=Depends(get_db)):
         value=session_id,
         max_age=SESSION_TTL_HOURS * 3600,
         httponly=True,
+        secure=COOKIE_SECURE,
         samesite="lax",
         path="/",
     )
@@ -101,7 +103,13 @@ def logout(
     """Invalidate the server-side session and clear the session cookie."""
     if session_id:
         delete_session(conn, session_id)
-    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/", samesite="lax", httponly=True)
+    response.delete_cookie(
+        key=SESSION_COOKIE_NAME,
+        path="/",
+        samesite="lax",
+        httponly=True,
+        secure=COOKIE_SECURE,
+    )
     return {"detail": "Logged out."}
 
 
