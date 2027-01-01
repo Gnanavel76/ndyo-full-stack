@@ -1,5 +1,7 @@
 # NDyo Training Institute — Records & Attendance Portal
 
+**Live Preview: [https://web-production-138f8041.up.railway.app/](https://web-production-138f8041.up.railway.app/)**
+
 ## Introduction
 
 A lightweight records and attendance portal for a **fictional** training institute, built with **FastAPI**, **SQLite**, and modular **vanilla HTML/CSS/JavaScript** (no build step, no external framework).
@@ -32,15 +34,70 @@ On first start, the app creates `backend/db/app.db`, initializes the schema, and
 
 ---
 
-## Deploy to Railway
+## Database Schema
 
-This repository includes `railway.json` and `Procfile`, so Railway can build and run the app directly from `requirements.txt` (serving both `/api/*` and the static frontend on a single port):
+The portal uses a single SQLite database (`backend/db/app.db` by default, or `DATABASE_PATH`) with WAL mode and `PRAGMA foreign_keys = ON`.
 
-1. Push the repository to GitHub and create a new Railway project from it.
-2. Railway will automatically detect Python, install `requirements.txt`, start `uvicorn` bound to `0.0.0.0:$PORT`, and check `/api/health`.
-3. *(Recommended)* Set environment variables in Railway:
-   - `COOKIE_SECURE=true` *(default; marks the `nti_session` cookie as HTTPS-only)*
-   - `DATABASE_PATH=/data/app.db` — persists SQLite data when you attach a **Railway Volume** mounted at `/data`. (Without a volume, data resets on redeploy.)
-4. Generate a public domain under **Settings → Networking**.
+```mermaid
+erDiagram
+    users ||--o{ sessions : has
+    users ||--o| students : "linked to"
+    users ||--o{ courses : teaches
+    users ||--o{ attendance : "marked_by"
+    students ||--o{ enrollments : has
+    courses ||--o{ enrollments : has
+    students ||--o{ attendance : has
+    courses ||--o{ attendance : has
 
-For local development, `DATABASE_PATH` defaults to `backend/db/app.db` and `COOKIE_SECURE` defaults to `true`. If your local browser or HTTP client does not send `Secure` cookies over `http://127.0.0.1:8000`, set `$env:COOKIE_SECURE="false"` before starting `uvicorn`. See `.env.example` for reference.
+    users {
+        INTEGER id PK
+        TEXT email UK "NOT NULL, COLLATE NOCASE"
+        TEXT password_hash "NOT NULL"
+        TEXT full_name "NOT NULL"
+        TEXT phone
+        TEXT role "instructor | student"
+        TEXT created_at "NOT NULL"
+    }
+
+    sessions {
+        TEXT token PK
+        INTEGER user_id FK "REFERENCES users(id) ON DELETE CASCADE"
+        TEXT created_at "NOT NULL"
+        TEXT expires_at "NOT NULL"
+    }
+
+    students {
+        INTEGER id PK
+        INTEGER user_id FK, UK "REFERENCES users(id) ON DELETE CASCADE"
+        TEXT student_code UK "NOT NULL, COLLATE NOCASE"
+        TEXT created_at "NOT NULL"
+    }
+
+    courses {
+        INTEGER id PK
+        TEXT code UK "NOT NULL, COLLATE NOCASE"
+        TEXT title "NOT NULL"
+        INTEGER instructor_id FK "REFERENCES users(id) ON DELETE RESTRICT"
+        TEXT schedule "DEFAULT ''"
+        TEXT created_at "NOT NULL"
+    }
+
+    enrollments {
+        INTEGER id PK
+        INTEGER student_id FK "REFERENCES students(id) ON DELETE CASCADE"
+        INTEGER course_id FK "REFERENCES courses(id) ON DELETE CASCADE"
+        TEXT enrolled_at "NOT NULL"
+    }
+
+    attendance {
+        INTEGER id PK
+        INTEGER student_id FK "REFERENCES students(id) ON DELETE CASCADE"
+        INTEGER course_id FK "REFERENCES courses(id) ON DELETE CASCADE"
+        TEXT date "NOT NULL"
+        TEXT status "present | absent"
+        INTEGER marked_by FK "REFERENCES users(id) ON DELETE SET NULL"
+        TEXT updated_at "NOT NULL"
+    }
+```
+
+See [backend/database.py](backend/database.py) for the exact SQL DDL.

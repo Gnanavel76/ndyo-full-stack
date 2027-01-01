@@ -40,7 +40,7 @@ export function renderAuthArea() {
   qs("#app-shell").hidden = !signedIn;
 }
 
-/** Reset workspace state so the next user starts cleanly on the dashboard. */
+/** Reset workspace state and clear rendered data so the next user starts cleanly. */
 export function resetWorkspace() {
   if (getActiveModal()) closeModal();
   state.view = "dashboard";
@@ -51,6 +51,36 @@ export function resetWorkspace() {
   state.lastStudents = [];
   state.lastCourses = [];
   state.lastRecords = [];
+
+  // Clear previously rendered view data and filter selections
+  [
+    "#dash-stats",
+    "#dash-students-body",
+    "#dash-courses-body",
+    "#students-body",
+    "#courses-body",
+    "#records-body",
+  ].forEach((selector) => {
+    const el = qs(selector);
+    if (el) el.innerHTML = "";
+  });
+  ["#dash-students-meta", "#dash-courses-meta", "#students-meta", "#courses-meta", "#records-meta"].forEach(
+    (selector) => {
+      const el = qs(selector);
+      if (el) el.textContent = "";
+    },
+  );
+  ["#dash-course-filter", "#student-course-filter", "#filter-course"].forEach((selector) => {
+    const el = qs(selector);
+    if (el) el.innerHTML = '<option value="">All courses</option>';
+  });
+  const filterStudent = qs("#filter-student");
+  if (filterStudent) filterStudent.innerHTML = '<option value="">All students</option>';
+  ["#student-search", "#course-search", "#filter-status", "#filter-from", "#filter-to"].forEach((selector) => {
+    const el = qs(selector);
+    if (el) el.value = "";
+  });
+
   VIEWS.forEach((view) => {
     qs(`#view-${view}`).hidden = view !== "dashboard";
   });
@@ -74,7 +104,7 @@ export async function loadLoginOptions() {
     const instructors = options.instructors || [];
     state.instructors = instructors;
     instructorSelect.innerHTML =
-      '<option value="" disabled selected>Select an instructor</option>' +
+      '<option value="" selected>Select an instructor</option>' +
       instructors
         .map((item) => `<option value="${escapeHtml(item.email)}">${escapeHtml(item.full_name)}</option>`)
         .join("");
@@ -84,7 +114,7 @@ export async function loadLoginOptions() {
 
     const students = options.students || [];
     studentSelect.innerHTML =
-      '<option value="" disabled selected>Select a student</option>' +
+      '<option value="" selected>Select a student</option>' +
       students
         .map(
           (item) =>
