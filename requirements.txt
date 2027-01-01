@@ -1,0 +1,11 @@
+# NDyo Training Institute - Records & Attendance Portal
+# Tested with Python 3.14.10 on Windows 11.
+
+# Application
+fastapi==0.170.9
+uvicorn==0.58.0
+pydantic==2.14.4
+
+# Tests (httpx is required by FastAPI/Starlette's TestClient)
+pytest==9.2.0
+httpx==0.29.0

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="Records and attendance portal for the fictional NDyo Training Institute." />
+    <title>NDyo Training Institute · Records &amp; Attendance</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230069a8'/%3E%3Ctext x='32' y='42' font-size='28' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3END%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body class="role-guest">
+    <!-- ============================ Login gate ============================= -->
+    <!-- Shown while nobody is signed in. The header and pages below stay
+         hidden until a login succeeds. -->
+    <section id="login-screen" class="login-screen" aria-labelledby="login-title">
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="login-mark" aria-hidden="true">ND</div>
+          <p class="login-eyebrow">Records &amp; Attendance Portal</p>
+          <h1 id="login-title" class="login-title">NDyo</h1>
+        </div>
+        <div class="login-actions">
+          <div class="login-role-col">
+            <label class="login-role-select">
+              <span>Instructor</span>
+              <select id="login-instructor-user" aria-label="Select an instructor">
+                <option value="" disabled selected>Select an instructor</option>
+              </select>
+            </label>
+            <button class="btn btn-primary login-btn" type="button" data-login="instructor">Login as Instructor</button>
+          </div>
+          <div class="login-divider" aria-hidden="true"></div>
+          <div class="login-role-col">
+            <label class="login-role-select">
+              <span>Student</span>
+              <select id="login-student-user" aria-label="Select a student">
+                <option value="" disabled selected>Select a student</option>
+              </select>
+            </label>
+            <button class="btn btn-secondary login-btn" type="button" data-login="student">Login as Student</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ Portal shell =========================== -->
+    <!-- Hidden until a user is logged in. -->
+    <div id="app-shell" class="app-shell" hidden>
+      <!-- ============================== Top bar ============================== -->
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">ND</div>
+            <div class="brand-text">
+              <p class="brand-name">NDyo Training Institute</p>
+              <p class="brand-sub">Records &amp; Attendance Portal</p>
+            </div>
+          </div>
+          <div id="auth-area" class="auth-area" aria-live="polite"></div>
+        </div>
+      </header>
+
+      <!-- ================================ Tabs =============================== -->
+      <nav class="tabs" aria-label="Portal sections">
+        <div class="tabs-inner" role="tablist">
+          <button class="tab is-active" type="button" role="tab" aria-selected="true" data-view="dashboard">
+            Dashboard
+          </button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-view="students">Students</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-view="courses">Courses</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-view="attendance">Attendance</button>
+        </div>
+      </nav>
+
+      <main class="page">
+        <!-- ============================= Dashboard =========================== -->
+        <section id="view-dashboard" class="view" aria-labelledby="dash-heading">
+          <div class="view-head">
+            <div>
+              <h2 id="dash-heading">Attendance overview</h2>
+            </div>
+            <label class="field field-inline">
+              <span>Course scope</span>
+              <select id="dash-course-filter" aria-label="Scope dashboard totals to a course">
+                <option value="">All courses</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="dash-stats" class="dash-stats" aria-live="polite"></div>
+
+          <div class="panel-grid">
+            <article class="panel">
+              <header class="panel-head">
+                <h3>By student</h3>
+                <span class="panel-meta" id="dash-students-meta"></span>
+              </header>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Code</th>
+                      <th class="num">Present</th>
+                      <th class="num">Absent</th>
+                      <th class="num">Rate</th>
+                      <th>Attendance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-students-body"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="panel">
+              <header class="panel-head">
+                <h3>By course</h3>
+                <span class="panel-meta" id="dash-courses-meta"></span>
+              </header>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Course</th>
+                      <th class="num">Enrolled</th>
+                      <th class="num">Sessions</th>
+                      <th class="num">Present</th>
+                      <th class="num">Absent</th>
+                      <th>Attendance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dash-courses-body"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ============================== Students =========================== -->
+        <section id="view-students" class="view" aria-labelledby="students-heading" hidden>
+          <div class="view-head">
+            <div>
+              <h2 id="students-heading">Students</h2>
+              <p class="view-sub">
+                Search records, filter by course, and open a student to view or manage course enrollments.
+              </p>
+            </div>
+            <button class="btn btn-primary instructor-only" id="add-student-btn" type="button">+ Add student</button>
+          </div>
+
+          <div class="toolbar">
+            <label class="field field-grow">
+              <span class="sr-only">Search students</span>
+              <input
+                type="search"
+                id="student-search"
+                placeholder="Search name, code or email…"
+                maxlength="100"
+                autocomplete="off"
+              />
+            </label>
+            <label class="field">
+              <span class="sr-only">Filter by course</span>
+              <select id="student-course-filter">
+                <option value="">All courses</option>
+              </select>
+            </label>
+          </div>
+
+          <p class="result-meta" id="students-meta" aria-live="polite"></p>
+
+          <div class="panel">
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Student</th>
+                    <th>Course enrollments</th>
+                    <th class="actions-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="students-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================== Courses =========================== -->
+        <section id="view-courses" class="view" aria-labelledby="courses-heading" hidden>
+          <div class="view-head">
+            <div>
+              <h2 id="courses-heading">Courses</h2>
+              <p class="view-sub">
+                Course catalogue with instructor, schedule and enrollment counts. Open a roster to see who is enrolled.
+              </p>
+            </div>
+            <button class="btn btn-primary instructor-only" id="add-course-btn" type="button">+ Add course</button>
+          </div>
+
+          <div class="toolbar">
+            <label class="field field-grow">
+              <span class="sr-only">Search courses</span>
+              <input
+                type="search"
+                id="course-search"
+                placeholder="Search code, title or instructor…"
+                maxlength="100"
+                autocomplete="off"
+              />
+            </label>
+          </div>
+
+          <p class="result-meta" id="courses-meta" aria-live="polite"></p>
+
+          <div class="panel">
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Course</th>
+                    <th>Instructor</th>
+                    <th>Schedule</th>
+                    <th class="num">Enrolled</th>
+                    <th class="actions-col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="courses-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================== Attendance ========================= -->
+        <section id="view-attendance" class="view" aria-labelledby="attendance-heading" hidden>
+          <div class="view-head">
+            <div>
+              <h2 id="attendance-heading">Attendance</h2>
+              <p class="view-sub">Mark a course roster, record a single student, and review or correct past records.</p>
+            </div>
+            <div class="view-head-actions instructor-only">
+              <button class="btn btn-secondary" id="add-attendance-btn" type="button">+ Add Attendance</button>
+              <button class="btn btn-primary" id="add-bulk-attendance-btn" type="button">+ Add bulk Attendance</button>
+            </div>
+          </div>
+
+          <article class="panel">
+            <header class="panel-head">
+              <h3>Attendance records</h3>
+              <span class="panel-meta" id="records-meta" aria-live="polite"></span>
+            </header>
+            <div class="toolbar toolbar-wrap" id="records-filters">
+              <label class="field">
+                <span>Course</span>
+                <select id="filter-course">
+                  <option value="">All courses</option>
+                </select>
+              </label>
+              <label class="field instructor-only">
+                <span>Student</span>
+                <select id="filter-student">
+                  <option value="">All students</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Status</span>
+                <select id="filter-status">
+                  <option value="">Any status</option>
+                  <option value="present">Present</option>
+                  <option value="absent">Absent</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>From</span>
+                <input type="date" id="filter-from" />
+              </label>
+              <label class="field">
+                <span>To</span>
+                <input type="date" id="filter-to" />
+              </label>
+              <button class="btn btn-ghost" id="filter-clear-btn" type="button">Clear filters</button>
+            </div>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Status</th>
+                    <th>Last updated</th>
+                    <th class="actions-col instructor-only">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="records-body"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <!-- Modal + toast containers -->
+    <div id="modal-root"></div>
+    <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

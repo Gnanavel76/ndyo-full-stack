@@ -1,0 +1,51 @@
+﻿Test results - NDyo Training Institute Records & Attendance Portal
+=================================================================
+Captured: 2027-01-01 (machine clock)
+Command : .\venv\Scripts\python.exe -m pytest -o addopts= -v --color=no
+Python  : 3.14.10 (venv)
+Tests   : tests/test_api.py - 33 API tests, each on a fresh temporary SQLite database
+============================= test session starts =============================
+platform win32 -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Admin\Desktop\ndyo-hackathon\venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Admin\Desktop\ndyo-hackathon
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.17.0
+collecting ... collected 33 items
+
+tests/test_api.py::test_login_instructor_and_me PASSED                   [  3%]
+tests/test_api.py::test_login_invalid_credentials PASSED                 [  6%]
+tests/test_api.py::test_student_role_can_read_everything_but_edit_nothing PASSED [  9%]
+tests/test_api.py::test_write_endpoints_require_valid_token PASSED       [ 12%]
+tests/test_api.py::test_logout_invalidates_token PASSED                  [ 15%]
+tests/test_api.py::test_expired_session_is_rejected PASSED               [ 18%]
+tests/test_api.py::test_student_login_returns_student_role PASSED        [ 21%]
+tests/test_api.py::test_sample_data_is_loaded PASSED                     [ 24%]
+tests/test_api.py::test_seed_is_idempotent PASSED                        [ 27%]
+tests/test_api.py::test_student_search_and_course_filter PASSED          [ 30%]
+tests/test_api.py::test_course_search_and_detail PASSED                  [ 33%]
+tests/test_api.py::test_create_student_and_input_validation PASSED       [ 36%]
+tests/test_api.py::test_update_student PASSED                            [ 39%]
+tests/test_api.py::test_delete_student_rules PASSED                      [ 42%]
+tests/test_api.py::test_student_codes_are_not_reused_after_delete PASSED [ 45%]
+tests/test_api.py::test_course_crud_and_validation PASSED                [ 48%]
+tests/test_api.py::test_delete_course_allowed_after_enrollments_removed PASSED [ 51%]
+tests/test_api.py::test_enrollment_create_duplicate_invalid_and_remove PASSED [ 54%]
+tests/test_api.py::test_unenrolling_removes_attendance_for_that_course_only PASSED [ 57%]
+tests/test_api.py::test_quick_mark_create_then_update_and_totals PASSED  [ 60%]
+tests/test_api.py::test_quick_mark_accepts_today PASSED                  [ 63%]
+tests/test_api.py::test_quick_mark_invalid_ids_and_rules PASSED          [ 66%]
+tests/test_api.py::test_roster_read_and_save_flow PASSED                 [ 69%]
+tests/test_api.py::test_roster_existing_session_is_prefilled PASSED      [ 72%]
+tests/test_api.py::test_roster_validation_is_atomic PASSED               [ 75%]
+tests/test_api.py::test_attendance_record_filters PASSED                 [ 78%]
+tests/test_api.py::test_patch_and_delete_attendance_record PASSED        [ 81%]
+tests/test_api.py::test_summary_scoped_to_course_matches_records PASSED  [ 84%]
+tests/test_api.py::test_summary_student_rows_match_student_endpoint PASSED [ 87%]
+tests/test_api.py::test_summary_for_new_student_without_records PASSED   [ 90%]
+tests/test_api.py::test_data_and_sessions_persist_across_restart PASSED  [ 93%]
+tests/test_api.py::test_connection_can_be_used_from_another_thread PASSED [ 96%]
+tests/test_api.py::test_concurrent_requests_are_all_served PASSED        [100%]
+
+============================= 33 passed in 8.59s ==============================
+
